@@ -25,7 +25,10 @@ in
 
     programs.nix-ld = {
       enable = true;
-      libraries = [ config.boot.kernelPackages.nvidia_x11 ];
+      libraries = [
+        config.boot.kernelPackages.nvidia_x11
+        pkgs.cudaPackages.cudatoolkit
+      ];
     };
 
     hardware.nvidia = {

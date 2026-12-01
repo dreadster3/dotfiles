@@ -79,7 +79,7 @@ return {
 						name = "minuet",
 						priority = 1100,
 						group_index = 1,
-						trigger_characters = chars,
+						-- trigger_characters = chars,
 					})
 
 					opts.performance = vim.tbl_deep_extend("force", opts.performance or {}, {

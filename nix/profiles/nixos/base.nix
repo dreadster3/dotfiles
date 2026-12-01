@@ -53,7 +53,10 @@
   i18n.defaultLocale = "en_US.UTF-8";
   services.locate.enable = true;
 
-  programs.nix-ld.enable = true;
+  programs.nix-ld = {
+    enable = true;
+    libraries = with pkgs; [ stdenv.cc.cc.lib ];
+  };
 
   home-manager = {
     extraSpecialArgs = { inherit inputs outputs; };

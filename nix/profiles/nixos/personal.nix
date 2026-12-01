@@ -31,6 +31,9 @@
 
     unixtools.net-tools # Network tools
   ];
+  environment.sessionVariables = {
+    SSL_CERT_FILE = "/etc/ssl/certs/ca-bundle.crt";
+  };
 
   modules.nixos = {
     archive.enable = true;
