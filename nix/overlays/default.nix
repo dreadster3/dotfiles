@@ -30,5 +30,9 @@
       inherit (final) system;
       config.allowUnfree = true;
     };
+    previous = import inputs.nixpkgs-previous {
+      inherit (final) system;
+      config.allowUnfree = true;
+    };
   };
 }

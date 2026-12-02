@@ -23,12 +23,49 @@ in
 
     services.xserver.videoDrivers = [ "nvidia" ];
 
+    nixpkgs.config.cudaSupport = true;
+    nix.settings = {
+      substituters = [
+        "https://cache.nixos-cuda.org"
+      ];
+      trusted-public-keys = [
+        "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
+      ];
+    };
+
     programs.nix-ld = {
       enable = true;
       libraries = [
         config.boot.kernelPackages.nvidia_x11
-        pkgs.cudaPackages.cudatoolkit
-      ];
+      ]
+      ++ (with pkgs.cudaPackages_12; [
+        cuda_cudart
+        libcublas
+        libcufft
+        libcurand
+        libcusolver
+        libcusparse
+        libnvjitlink
+        cudnn
+        cuda_nvrtc
+        cuda_nvcc
+        cuda_cupti # optional
+        nccl # optional
+      ])
+      ++ (with pkgs.cudaPackages; [
+        cuda_cudart
+        libcublas
+        libcufft
+        libcurand
+        libcusolver
+        libcusparse
+        libnvjitlink
+        cudnn
+        cuda_nvrtc
+        cuda_nvcc
+        cuda_cupti # optional
+        nccl # optional
+      ]);
     };
 
     hardware.nvidia = {

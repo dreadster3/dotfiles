@@ -157,6 +157,8 @@
       };
 
       firefox.enable = false;
+
+      waybar.package = pkgs.previous.waybar;
     };
 
     programs.zen-browser = {

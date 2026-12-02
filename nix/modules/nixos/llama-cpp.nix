@@ -7,7 +7,7 @@
 with lib;
 let
   cfg = config.modules.nixos.llama-cpp;
-  llamaPackage = pkgs.llama-cpp-vulkan;
+  llamaPackage = pkgs.llama-cpp-cuda;
   sdPackage = pkgs.stable-diffusion-cpp-cuda;
 in
 {
