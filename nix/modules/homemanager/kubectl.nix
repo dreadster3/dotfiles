@@ -30,8 +30,8 @@ in
     ];
 
     modules.homemanager = {
-      k9s.enable = true;
-      krew.enable = true;
+      k9s.enable = mkDefault true;
+      krew.enable = mkDefault true;
     };
   };
 }
