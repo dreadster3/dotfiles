@@ -152,8 +152,8 @@
 
       # Hyprland
       hyprpaper.wallpapers = {
-        "DP-1" = ../../../wallpapers/skirk.png;
-        "HDMI-A-1" = ../../../wallpapers/gojo.png;
+        "DP-1" = "$XDG_CONFIG_HOME/wallpapers/skirk.png";
+        "HDMI-A-1" = "$XDG_CONFIG_HOME/wallpapers/gojo.png";
       };
 
       firefox.enable = false;

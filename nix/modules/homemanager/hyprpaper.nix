@@ -17,20 +17,22 @@ in
         default = pkgs.hyprpaper;
       };
       wallpapers = mkOption {
-        type = types.attrsOf types.path;
+        type = types.attrsOf (types.either types.path types.str);
         default = {
           "" = ../../../wallpapers/city_mountains.jpg;
         };
         description = "The wallpapers to use";
       };
       fitMode = mkOption {
-        type = types.nullOr (types.enum [
-          "fill"
-          "contain"
-          "cover"
-          "tile"
-          "stretch"
-        ]);
+        type = types.nullOr (
+          types.enum [
+            "fill"
+            "contain"
+            "cover"
+            "tile"
+            "stretch"
+          ]
+        );
         default = null;
         description = "fit_mode applied to every wallpaper; null omits the key";
       };
@@ -49,10 +51,14 @@ in
       enable = true;
       settings = {
         splash = false;
-        wallpaper = mapAttrsToList (monitor: path: {
-          inherit monitor;
-          path = toString path;
-        } // lib.optionalAttrs (cfg.fitMode != null) { fit_mode = cfg.fitMode; }) cfg.wallpapers;
+        wallpaper = mapAttrsToList (
+          monitor: path:
+          {
+            inherit monitor;
+            path = toString path;
+          }
+          // lib.optionalAttrs (cfg.fitMode != null) { fit_mode = cfg.fitMode; }
+        ) cfg.wallpapers;
       };
     };
   };
