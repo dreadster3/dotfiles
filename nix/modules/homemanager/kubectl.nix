@@ -24,8 +24,9 @@ in
       kubectx
       kubernetes-helm
       kustomize
-      istioctl
       talosctl
+      # minikube ships a bin/kubectl shim; let the real kubectl win the buildEnv collision
+      (lowPrio (minikube.override { withQemu = true; }))
     ];
 
     modules.homemanager = {
