@@ -8,8 +8,8 @@ with lib;
 let
   cfg = config.modules.homemanager.languages.latex;
 
-  tex = pkgs.texlive.combine {
-    inherit (pkgs.texlive)
+  tex = pkgs.texliveSmall.withPackages (
+    ps: with ps; [
       scheme-medium
       pdfx
       xmpincl
@@ -30,8 +30,8 @@ let
       roboto
       fontaxes
       lato
-      ;
-  };
+    ]
+  );
 in
 {
   options = {

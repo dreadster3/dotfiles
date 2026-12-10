@@ -78,17 +78,19 @@ in
     programs.rofi = {
       enable = true;
       inherit (cfg) package;
-      cycle = true;
       plugins = optional cfg.powermenu.enable cfg.powermenu.package;
-      terminal = getExe terminal;
-      location = "center";
       theme = import ./theme.nix { inherit config lib; };
-      extraConfig = {
-        modi = "drun";
-        show-icons = true;
-        display-drun = " ";
-        drun-display-format = "{name}";
-        matching = "fuzzy";
+      settings = {
+        cycle = true;
+        terminal = getExe terminal;
+        location = "center";
+        extraConfig = {
+          modi = "drun";
+          show-icons = true;
+          display-drun = " ";
+          drun-display-format = "{name}";
+          matching = "fuzzy";
+        };
       };
     };
 
