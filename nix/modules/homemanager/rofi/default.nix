@@ -6,7 +6,7 @@
 }:
 with lib;
 let
-  # inherit (config.lib.formats.rasi) mkLiteral;
+  inherit (config.lib.formats.rasi) mkLiteral;
   mkInline = lib.generators.mkLuaInline;
   cfg = config.modules.homemanager.rofi;
   packagePath = getExe config.programs.rofi.finalPackage;
@@ -83,14 +83,12 @@ in
       settings = {
         cycle = true;
         terminal = getExe terminal;
-        location = "center";
-        extraConfig = {
-          modi = "drun";
-          show-icons = true;
-          display-drun = " ";
-          drun-display-format = "{name}";
-          matching = "fuzzy";
-        };
+        location = 0;
+        modi = "drun";
+        show-icons = true;
+        display-drun = " ";
+        drun-display-format = "{name}";
+        matching = "fuzzy";
       };
     };
 
