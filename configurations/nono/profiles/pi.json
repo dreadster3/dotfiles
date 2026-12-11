@@ -16,16 +16,18 @@
       "NODE_OPTIONS": "--disable-warning=ExperimentalWarning --disable-warning=Warning",
       "UV_TOOL_DIR": "/tmp/sandbox/.pi/uv/tools",
       "FASTMCP_HOME": "/tmp/sandbox/.pi/fastmcp",
-      "KUBECONFIG": "$HOME/.kube/ai/debugger.yaml"
+      "KUBECONFIG": "$HOME/.kube/ai/debugger.yaml",
+      "LANGFUSE_USER_ID": "<user_id>",
+      "LANGFUSE_PUBLIC_KEY": "pk-lf-nono"
     }
   },
   "filesystem": {
-    "allow": ["/tmp", "$HOME/.pi/agent/settings.json"],
+    "allow": ["/tmp", "$HOME/.pi/agent/settings.json", "$HOME/.plannotator"],
     "read": [
       "$HOME/Documents/projects/github/pi-config/config",
       "$HOME/.hindsight",
-      "$HOME/.plannotator",
-      "$HOME/.kube/ai"
+      "$HOME/.kube/ai",
+      "$HOME/.krew"
     ]
   },
   "credential_providers": {
@@ -63,14 +65,16 @@
   "network": {
     "allow_domain": [
       "pi.dev",
+      "*.<external-domain>",
       "github.com",
       "api.github.com",
-      "raw.githubusercontent.com",
+      "*.githubusercontent.com",
       "registry.npmjs.org",
       "api.exa.ai",
-      "mcp.exa.ai"
+      "mcp.exa.ai",
+      "*.oss-accelerate.aliyuncs.com"
     ],
-    "credentials": ["litellm", "hindsight", "litellm-gateway"],
+    "credentials": ["litellm", "hindsight", "litellm-gateway", "langfuse"],
     "open_port_range": [[8377, 8396]],
     "open_port": [19876],
 
@@ -105,6 +109,12 @@
           "inject_header": "x-litellm-api-key",
           "credential_format": "Bearer {}"
         }
+      },
+      "langfuse": {
+        "upstream": "https://langfuse.<internal-domain>",
+        "credential_key": "langfuse",
+        "inject_mode": "basic_auth",
+        "env_var": "LANGFUSE_SECRET_KEY"
       }
     }
   },
@@ -169,6 +179,18 @@
                   "reason": "docker container ls is allowed for development"
                 },
                 {
+                  "argv": { "prefix": ["logs"] },
+                  "reason": "docker logs is allowed for development"
+                },
+                {
+                  "argv": { "prefix": ["compose", "logs"] },
+                  "reason": "docker compose logs is allowed for development"
+                },
+                {
+                  "argv": { "prefix": ["ps"] },
+                  "reason": "docker ps is allowed for development"
+                },
+                {
                   "argv": { "prefix": ["info"] },
                   "reason": "docker info is allowed"
                 }
@@ -178,7 +200,7 @@
         }
       },
       "git": {
-        "can_use": ["ssh"],
+        "can_use": ["ssh", "ssh-keygen"],
         "from": {
           "session": {
             "sandbox": {
@@ -188,10 +210,17 @@
                 "$HOME/.config/git",
                 "@git:worktree",
                 "@git:common-dir",
-                "@git:hooks-path"
+                "@git:hooks-path",
+                "/nix/store"
               ],
               "fs_read_file": ["@git:config-files"],
-              "fs_write": [".", "@git:worktree", "$HOME/.pi/agent/worktrees"],
+              "fs_write": [
+                ".",
+                "@git:worktree",
+                "$HOME/.pi/agent/worktrees",
+                "$TMPDIR"
+              ],
+              "exec_paths": ["/nix/store"],
               "environment": {
                 "allow_vars": [
                   "PATH",
@@ -200,12 +229,16 @@
                   "LOGNAME",
                   "LANG",
                   "LC_*",
-                  "SSH_AUTH_SOCK"
+                  "SSH_AUTH_SOCK",
+                  "TMPDIR"
                 ],
                 "set_vars": {
                   "GIT_PAGER": "",
                   "GIT_TERMINAL_PROMPT": "0",
-                  "GIT_EDITOR": ":"
+                  "GIT_EDITOR": ":",
+                  "GIT_CONFIG_COUNT": "1",
+                  "GIT_CONFIG_KEY_0": "gpg.ssh.program",
+                  "GIT_CONFIG_VALUE_0": "ssh-keygen"
                 }
               }
             },
@@ -240,6 +273,21 @@
             "fs_write_file": ["$HOME/.ssh/known_hosts"],
             "network": { "allow_all": true },
             "argv_prepend": ["-o", "ControlMaster=no", "-o", "ControlPath=none"]
+          }
+        }
+      },
+      "ssh-keygen": {
+        "from": {
+          "sandbox": "deny",
+          "git": {
+            "use_credentials": ["ssh-agent"],
+            "fs_read": ["/nix/store", "$HOME/.ssh"],
+            "fs_write": ["$TMPDIR"],
+            "exec_paths": ["/nix/store"],
+            "network": { "allow_all": false },
+            "environment": {
+              "allow_vars": ["PATH", "HOME", "SSH_AUTH_SOCK", "TMPDIR"]
+            }
           }
         }
       },
@@ -307,6 +355,28 @@
               ]
             }
           }
+        }
+      },
+      "uv": {
+        "sandbox": {
+          "fs_read": [
+            ".",
+            "$HOME/.local/share/uv",
+            "$HOME/.cache",
+            "/nix/store",
+            "/run/current-system/sw"
+          ],
+          "fs_write": [".", "$HOME/.cache"],
+          "exec_paths": [
+            "$XDG_DATA_HOME/uv/python",
+            "./.venv",
+            "/nix/store",
+            "/run/current-system/sw"
+          ],
+          "network": {
+            "allow_all": true
+          },
+          "environment": { "allow_vars": ["LD_LIBRARY_PATH"] }
         }
       }
     }
