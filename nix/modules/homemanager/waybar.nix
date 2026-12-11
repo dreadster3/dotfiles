@@ -103,7 +103,7 @@ in
 
             active-only = false;
             persistent-workspaces = mapAttrs (_: value: value.workspaces) monitors;
-            persistent-only = true;
+            persistent-only = false;
           };
           cpu = {
             interval = 10;
