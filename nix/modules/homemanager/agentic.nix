@@ -7,31 +7,6 @@
 with lib;
 let
   cfg = config.modules.homemanager.agentic;
-
-  spi = pkgs.writeShellScriptBin "spi" ''
-    # Split args: spi <pi args...> -- <extra nono run flags...>
-    sep=0
-    pi_args=()
-    extra=()
-    for a in "$@"; do
-      if [ "$sep" = 1 ]; then
-        extra+=("$a")
-      elif [ "$a" = "--" ]; then
-        sep=1
-      else
-        pi_args+=("$a")
-      fi
-    done
-    # Shell-quote the extra nono flags so they survive being embedded in the sh -c string.
-    extra_quoted=""
-    for f in "''${extra[@]}"; do
-      extra_quoted+=" $(printf '%q' "$f")"
-    done
-
-    # Keep the `sh -c "...; exit $?" sh pi` wrapper: HERDR reads this cmdline to detect pi.
-    cmd="nono run --allow-cwd --profile pi''${extra_quoted} -s -- \"\$@\"; exit \$?"
-    exec env HERDR_AGENT=pi sh -c "$cmd" sh pi "''${pi_args[@]}"
-  '';
 in
 {
   options = {
@@ -78,12 +53,10 @@ in
 
     home.packages = with pkgs; [
       # Sandboxing
-      spi
       ripgrep
       socat
       bubblewrap
       libsecret
-      llm-agents.nono
 
       # Coding Agents
       pi
